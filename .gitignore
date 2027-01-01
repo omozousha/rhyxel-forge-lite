@@ -1,0 +1,12 @@
+/.codex/
+/.claude/
+/.gemini/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+build/
+node_modules/
+.DS_Store
+Thumbs.db

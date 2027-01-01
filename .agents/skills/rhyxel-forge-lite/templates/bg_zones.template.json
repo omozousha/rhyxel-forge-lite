@@ -1,0 +1,33 @@
+{
+  "bg_id": "example_location",
+  "shot_type": "interior_isometric",
+  "room_layout_anchor": "",
+  "base_human_height_px": 235,
+  "prop_reference_heights": {
+    "door": 295,
+    "table": 105,
+    "chair_seat": 62,
+    "counter": 140,
+    "barrel": 122
+  },
+  "walkable_poly": [
+    [120, 1100], [540, 960], [960, 1100], [960, 1520], [540, 1660], [120, 1520]
+  ],
+  "colliders": [
+    { "id": "center_bench", "poly": [[420, 1260], [660, 1260], [660, 1340], [420, 1340]] }
+  ],
+  "foreground_occluders": [
+    { "id": "center_bench", "baseY": 1340, "occluder_poly": [[415, 1190], [665, 1190], [665, 1345], [415, 1345]] }
+  ],
+  "routes": [
+    { "id": "hero_detour_around_bench", "points": [[280, 1360], [380, 1400], [700, 1400], [780, 1320]] }
+  ],
+  "special_zones": {},
+  "living_props": [
+    { "type": "lantern", "x": 200, "y": 760, "radius": 100, "phase": 0.2 },
+    { "type": "dust_motes", "count": 24, "color": "255,232,175", "bounds": [60, 200, 1020, 1500] }
+  ],
+  "sample_actors": [
+    { "name": "Hero", "race": "human", "scene": "s1", "x": 280, "y": 1360, "heightPx": 235 }
+  ]
+}

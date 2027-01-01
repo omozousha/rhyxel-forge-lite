@@ -1,0 +1,28 @@
+{
+  "episode": "EP01_Episode_Title",
+  "is_remake": false,
+  "duration_s": 60.0,
+  "freeze_min_s": 0.45,
+  "script_file": "scripts/ep01_canonical_script.md",
+  "canonical_script": "",
+  "anime_hook": "Choose 1 of 8 hooks from 08-anime-action",
+  "rim_light_keys": ["purple", "cyan", "gold"],
+  "dramatic_silence_windows": [[31.0, 32.2]],
+  "deliberate_impact_freezes": [[32.3, 32.65]],
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "start_s": 0,
+      "end_s": 60,
+      "context": "origin",
+      "bg_zones": "bg_zones.template.json",
+      "actors": [
+        {
+          "name": "Hero",
+          "sheet_id": "hero_town_v1",
+          "required_actions": ["idle", "shocked"]
+        }
+      ]
+    }
+  ]
+}

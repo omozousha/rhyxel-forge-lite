@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{EPISODE_TITLE}}</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #04060c; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// === rhyxel-forge-lite v4.10 Base Scene Template (Non-Module, Safe-Zone + Opaque-Scale + Facing Locked) ===
+const W = 1080, H = 1920;
+const SAFE = { top: 120, bottom: 240, left: 48, right: 140 };
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const ASSETS = {
+  bg: '{{BG_PATH}}',
+  hero: '{{HERO_SPRITE_PATH}}'
+};
+
+// Populate via: python3 scripts/sprite_metrics.py *.png --cols 4 --rows 4 --json
+// Always verify native `walkFacing` ("left" | "right") visually on each walk row!
+const SPRITE_META = {
+  hero: { refH: 215.0, bottoms: [240.0, 240.0, 240.0, 240.0], walkFacing: 'right' }
+};
+
+const imgs = {};
+
+function loadImg(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = rej;
+    im.src = src;
+  });
+}
+
+async function loadAll() {
+  const entries = await Promise.all(
+    Object.entries(ASSETS).map(async ([k, v]) => [k, await loadImg(v)])
+  );
+  for (const [k, v] of entries) imgs[k] = v;
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * clamp(t, 0, 1); }
+function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+
+// Auto-compute horizontal flip so a walking actor NEVER moonwalks backwards
+function getWalkFlip(dx, walkFacing = 'right') {
+  if (Math.abs(dx) < 0.01) return false;
+  return (walkFacing === 'right' && dx < 0) || (walkFacing === 'left' && dx > 0);
+}
+
+// Non-module followRoute() returning [x, y] array (always destructure: const [hx, hy] = followRoute(...))
+function followRoute(points, p) {
+  p = clamp(p, 0, 1);
+  if (!points || points.length === 0) return [0, 0];
+  if (points.length === 1) return points[0];
+  const segs = points.length - 1;
+  const f = p * segs;
+  const idx = Math.min(segs - 1, Math.floor(f));
+  const u = f - idx;
+  return [
+    points[idx][0] + (points[idx + 1][0] - points[idx][0]) * u,
+    points[idx][1] + (points[idx + 1][1] - points[idx][1]) * u
+  ];
+}
+
+// Full-bleed drawBg() ALWAYS crops from actual img.width x img.height (prevents black bars on 756x1344 assets)
+function drawBg(img, zoom = 1.0, panX = 0, panY = 0) {
+  const iw = img.width, ih = img.height;
+  const sw = iw / zoom, sh = ih / zoom;
+  const sx = clamp((iw - sw) / 2 + panX * (iw / W), 0, iw - sw);
+  const sy = clamp((ih - sh) / 2 + panY * (ih / H), 0, ih - sh);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+}
+
+function drawContactShadow(x, y, rx, ry, alpha = 0.46) {
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+  g.addColorStop(0, `rgba(0,0,0,${alpha})`);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Exact opaque-height scaling (targetH / meta.refH) + true foot baseline pinning (meta.bottoms[row] / ch)
+function drawSprite(img, row, col, x, y, targetH, opts = {}) {
+  if (!img) return;
+  const cols = opts.cols || 4, rows = opts.rows || 4;
+  const cw = img.width / cols, ch = img.height / rows;
+  const meta = opts.key ? SPRITE_META[opts.key] : null;
+  const refH = meta ? meta.refH : (ch * 0.84);
+  const footRatio = (meta && meta.bottoms && meta.bottoms[row] !== undefined)
+    ? (meta.bottoms[row] / ch)
+    : 0.90;
+  const scale = targetH / refH;
+  const dw = cw * scale, dh = ch * scale;
+  ctx.save();
+  if (opts.occluderPolys && opts.occluderPolys.length > 0) {
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    for (const poly of opts.occluderPolys) {
+      ctx.moveTo(poly[0][0], poly[0][1]);
+      for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+      ctx.closePath();
+    }
+    ctx.clip('evenodd');
+  }
+  ctx.translate(x, y);
+  if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
+  if (opts.rimColor && (opts.rimBlur || 0) > 0) {
+    ctx.shadowColor = opts.rimColor;
+    ctx.shadowBlur = opts.rimBlur;
+  }
+  if (opts.flip) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, col * cw, row * ch, cw, ch, -dw * 0.5, -dh * footRatio, dw, dh);
+  ctx.restore();
+}
+
+function drawBadge(text, color = '#38d8ff') {
+  ctx.save();
+  ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+  const tw = ctx.measureText(text).width;
+  const bx = SAFE.left, by = SAFE.top + 8;
+  ctx.fillStyle = 'rgba(6,10,18,0.78)';
+  ctx.fillRect(bx, by, tw + 36, 40);
+  ctx.fillStyle = color;
+  ctx.fillRect(bx, by, 6, 40);
+  ctx.fillStyle = '#f4f6fb';
+  ctx.fillText(text, bx + 18, by + 27);
+  ctx.restore();
+}
+
+function drawSubtitle(speaker, text, accent = '#38d8ff') {
+  ctx.save();
+  const bx = SAFE.left, bw = W - SAFE.right - SAFE.left;
+  const bodyFont = '600 32px system-ui, -apple-system, sans-serif';
+  ctx.font = bodyFont;
+  const lines = [];
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const word of paragraph.trim().split(/\s+/)) {
+      const next = line ? line + ' ' + word : word;
+      if (ctx.measureText(next).width <= bw - 52) {
+        line = next;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = '';
+      for (const char of word) {
+        if (ctx.measureText(line + char).width > bw - 52) {
+          lines.push(line);
+          line = '';
+        }
+        line += char;
+      }
+    }
+    lines.push(line);
+  }
+  const step = 32 * 1.5;
+  const bh = 124 + step * (lines.length - 1), by = H - SAFE.bottom - bh - 12;
+  ctx.fillStyle = 'rgba(5,9,18,0.86)';
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 12);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = accent;
+  ctx.fillText(speaker.toUpperCase(), bx + 26, by + 40);
+  ctx.font = bodyFont;
+  ctx.fillStyle = '#f8fafc';
+  lines.forEach((line, i) => ctx.fillText(line, bx + 26, by + 88 + i * step));
+  ctx.restore();
+}
+
+function drawSpeedLines(alpha, color = 'rgba(255,140,60,0.45)', cx = W / 2, cy = H / 2) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2 + 0.04;
+    const r0 = 230 + (i % 3) * 55;
+    ctx.lineWidth = (i % 2 === 0) ? 4 : 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    ctx.lineTo(cx + Math.cos(a) * 1150, cy + Math.sin(a) * 1150);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawEndCard(alpha, nextTitle = 'NEXT EPISODE') {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.fillStyle = 'rgba(4,6,12,0.62)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#5eead4';
+  ctx.fillText('NEXT EPISODE', W / 2, H / 2 - 42);
+  ctx.font = '900 46px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#fde6b2';
+  ctx.fillText(nextTitle, W / 2, H / 2 + 18);
+  ctx.restore();
+}
+
+function render(tRaw) {
+  const isFreeze = false; // Replace with deliberate impact freeze window check
+  const t = isFreeze ? 0 : tRaw;
+  ctx.clearRect(0, 0, W, H);
+  drawBg(imgs.bg, 1.02 + Math.min(0.06, t * 0.001), 0, 0);
+
+  const frame4 = Math.floor(t * 7.0) % 4;
+  drawContactShadow(540, 1280, 76, 22, 0.45);
+  drawSprite(imgs.hero, 0, frame4, 540, 1280, 184, { key: 'hero' });
+}
+
+window.__setTime = (t) => render(t);
+loadAll().then(() => {
+  window.__READY__ = true; // Exact double-underscore uppercase flag required by render_frames.mjs
+  render(0);
+});
+</script>
+</body>
+</html>

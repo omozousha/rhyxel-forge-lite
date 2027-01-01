@@ -1,0 +1,67 @@
+{
+  "series_id": "your_series_slug",
+  "series_title": "Your Series Title",
+  "genre": "fantasy | sci-fi | slice-of-life | mecha | horror",
+  "language": "en-US",
+  "aspect_ratio": "9:16",
+  "resolution": [1080, 1920],
+  "fps": 30,
+  "base_human_height_px": 235,
+  "race_scale": {
+    "human": 1.00,
+    "elf": 1.04,
+    "dwarf": 0.72,
+    "child": 0.68,
+    "goblin": 0.65,
+    "golem": 1.18,
+    "dragon": 2.35
+  },
+  "safe_zones": {
+    "top_px": 120,
+    "bottom_px": 240,
+    "left_px": 48,
+    "right_px": 140
+  },
+  "context_rules": {
+    "origin": {
+      "forbidden_states": ["weapon_drawn", "combat_aura"],
+      "required_actions": ["idle", "shocked"]
+    },
+    "town": {
+      "forbidden_states": ["weapon_drawn"],
+      "required_actions": ["idle", "walk"]
+    },
+    "guild": {
+      "forbidden_states": ["weapon_drawn"],
+      "required_actions": ["idle", "walk", "magic"]
+    },
+    "combat": {
+      "forbidden_states": [],
+      "required_actions": ["idle", "attack"]
+    }
+  },
+  "voice_bible": {
+    "narrator": {
+      "voice": "Charon",
+      "style": "Calm, gripping narrative tone, moderate pace"
+    }
+  },
+  "characters": {
+    "Hero": {
+      "race": "human",
+      "scale": 1.0,
+      "appearance_lock": "Original character appearance description (IP-safe palette)",
+      "outfit_lock": "Signature outfit description",
+      "sprite_sheets": [
+        {
+          "id": "hero_town_v1",
+          "path": "assets/hero_town.png",
+          "cols": 4,
+          "rows": 4,
+          "states": ["unarmed_or_sheathed"],
+          "actions": ["idle", "walk", "talk", "shocked"]
+        }
+      ]
+    }
+  }
+}

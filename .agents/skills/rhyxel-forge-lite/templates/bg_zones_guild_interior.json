@@ -1,0 +1,86 @@
+{
+  "bg_id": "guild_interior",
+  "image": "bg_guild_interior.jpg",
+  "canvas": [1080, 1920],
+  "shot_type": "interior_isometric",
+  "base_human_height_px": 235,
+  "prop_reference_heights": {
+    "door": 330,
+    "table": 115,
+    "chair_seat": 62,
+    "counter": 145,
+    "barrel": 122
+  },
+  "walkable_poly": [
+    [70, 1375],
+    [355, 1225],
+    [435, 1315],
+    [510, 1410],
+    [725, 1535],
+    [835, 1565],
+    [665, 1695],
+    [200, 1595]
+  ],
+  "colliders": [
+    {
+      "id": "reception_counter",
+      "poly": [
+        [445, 1235],
+        [545, 1190],
+        [890, 1380],
+        [870, 1535],
+        [720, 1530],
+        [470, 1375]
+      ]
+    },
+    {
+      "id": "quest_board_wall",
+      "poly": [
+        [0, 860],
+        [365, 860],
+        [365, 1220],
+        [0, 1370]
+      ]
+    },
+    {
+      "id": "barrel_and_right_corner",
+      "poly": [
+        [875, 1390],
+        [1035, 1350],
+        [1070, 1540],
+        [880, 1570]
+      ]
+    }
+  ],
+  "special_zones": {
+    "behind_counter": {
+      "description": "Receptionist area strictly behind the Guild counter; occluded below counter front lip.",
+      "poly": [
+        [575, 1215],
+        [790, 1320],
+        [740, 1370],
+        [530, 1260]
+      ],
+      "occluder_poly": [
+        [445, 1245],
+        [890, 1445],
+        [865, 1545],
+        [455, 1370]
+      ]
+    }
+  },
+  "living_props": [
+    { "type": "lantern", "x": 388, "y": 1005, "radius": 88, "phase": 0.0 },
+    { "type": "lantern", "x": 588, "y": 1000, "radius": 88, "phase": 1.8 },
+    { "type": "lantern", "x": 965, "y": 1150, "radius": 85, "phase": 3.4 },
+    { "type": "fireplace", "x": 930, "y": 680, "radius": 170, "embers": 10, "phase": 0.5 },
+    { "type": "rune_circle", "x": 405, "y": 1500, "rx": 125, "ry": 60, "phase": 0.0 },
+    { "type": "dust_motes", "count": 28, "bounds": [70, 220, 1000, 1580], "color": "255,232,175" }
+  ],
+  "sample_actors": [
+    { "name": "Lyrielle", "race": "elf", "x": 220, "y": 1455, "heightPx": 244, "scene": "trio" },
+    { "name": "Hundrall", "race": "human", "x": 365, "y": 1495, "heightPx": 235, "scene": "trio" },
+    { "name": "Bromgar", "race": "dwarf", "x": 530, "y": 1525, "heightPx": 169, "scene": "trio" },
+    { "name": "Mira", "race": "human", "x": 655, "y": 1280, "heightPx": 225, "behindZoneId": "behind_counter", "scene": "trio" }
+  ]
+}

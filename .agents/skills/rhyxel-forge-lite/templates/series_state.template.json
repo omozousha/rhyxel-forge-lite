@@ -1,0 +1,23 @@
+{
+  "series_id": "<series_id>",
+  "last_completed_episode": "EP.00",
+  "next_episode": "EP.01",
+  "locations": {
+    "<location_id>": {
+      "anchor_interior": "<bg_day.jpg>",
+      "anchor_exterior": "<bg_ext.jpg>",
+      "damage_state": "intact",
+      "notes": ""
+    }
+  },
+  "characters": {
+    "<character_name>": {
+      "sprite_active": "<sprite_id>",
+      "weapon_state": "unarmed",
+      "injuries": [],
+      "abilities_unlocked": [],
+      "last_location": "<location_id>"
+    }
+  },
+  "continuity_notes": []
+}
