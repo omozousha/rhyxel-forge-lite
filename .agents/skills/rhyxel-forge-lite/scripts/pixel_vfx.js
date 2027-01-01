@@ -348,8 +348,34 @@
     ctx.restore();
   }
 
+  const ISO_DIRS_8 = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+  const ISO_INDEX_CLOCKWISE = { S: 0, SW: 1, W: 2, NW: 3, N: 4, NE: 5, E: 6, SE: 7 };
+  const ISO_INDEX_MIRROR_5 = { S: 0, SE: 1, E: 2, NE: 3, N: 4 };
+
+  // Map a 2D movement vector (dx, dy) to an 8-direction isometric facing.
+  // With { mode: '5mirror' }, west-facing angles reuse east-facing rows with flip=true.
+  function getDirection8(dx, dy, opts = {}) {
+    if (Math.hypot(dx, dy) < 1e-4) {
+      const def = opts.defaultDir || 'S';
+      return { dir: def, index: ISO_INDEX_CLOCKWISE[def] ?? 0, row: ISO_INDEX_CLOCKWISE[def] ?? 0, flip: false, mirrored: false };
+    }
+    const angle = Math.atan2(dy, dx); // 0=E, +PI/2=S, +-PI=W, -PI/2=N
+    const sector = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+    const dir = ISO_DIRS_8[sector];
+    if (opts.mode === '5mirror') {
+      const mirrorMap = { SW: 'SE', W: 'E', NW: 'NE' };
+      const mirrored = Object.prototype.hasOwnProperty.call(mirrorMap, dir);
+      const baseDir = mirrored ? mirrorMap[dir] : dir;
+      const idx = ISO_INDEX_MIRROR_5[baseDir];
+      return { dir, baseDir, index: idx, row: idx, flip: mirrored, mirrored };
+    }
+    const idx = ISO_INDEX_CLOCKWISE[dir];
+    return { dir, baseDir: dir, index: idx, row: idx, flip: false, mirrored: false };
+  }
+
   return {
     createPixelBuffer,
+    getDirection8,
     getLandingSquash,
     getBreathingSquash,
     drawCapeSway,

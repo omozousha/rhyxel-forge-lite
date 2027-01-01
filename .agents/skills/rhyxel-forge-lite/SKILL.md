@@ -4,9 +4,9 @@ description: Use for vertical pixel-art anime shorts, from sprite QA and HTML sc
 metadata:
   author: omozousha
   tags: "pixel-art, animation, video, ffmpeg"
-  version: "4.15.0"
+  version: "4.16.0"
 ---
-# Rhyxel Forge Lite v4.15.0
+# Rhyxel Forge Lite v4.16.0
 
 ## Purpose
 
@@ -56,7 +56,7 @@ From the skill directory run `python -B -m unittest discover -s tests` and `pyth
 | Script | Purpose |
 | --- | --- |
 | scripts/render_pipeline.py | Run audit, preview or full production from the manifest. |
-| scripts/sprite_audit.py | Check character continuity, action coverage, grids and alpha. |
+| scripts/sprite_audit.py | Check continuity, coverage, grids, alpha and emit iso-8/action jobs. |
 | scripts/pixel_forge_qa.py | Measure drift and stride, then quantize foreground colors. |
 | scripts/sprite_metrics.py | Measure opaque height and foot baselines for HTML sprites. |
 | scripts/debug_zones_overlay.py | Draw collider boundaries over a background for review. |

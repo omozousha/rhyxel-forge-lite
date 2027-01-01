@@ -1,3 +1,10 @@
+# v4.16.0
+
+- Add 8-direction isometric turnaround (`4×2`) and compact 5-direction + mirror (`5×1`) prompt generation (`--turnaround-8`, `--mirror-5`) to `scripts/sprite_audit.py`.
+- Add automatic missing-action job queue (`--emit-jobs`, `--require-actions`) with tailored keyframe beats for `jump`, `fly`, `dash`, `attack`, `cast`, `magic`, `hurt`, `lift` and custom actions, paired with ready-to-run `pixel_forge_qa.py` finishing commands.
+- Add `getDirection8(dx, dy, opts)` to `scripts/pixel_vfx.js` and `templates/scene_base.template.html` supporting full 8-way and 5-way mirror modes.
+- Add regression tests in `tests/test_iso8_actions.py`.
+
 # v4.15.0
 
 - **Stage 1 — Sprite Compiler:** Upgrade `pixel_forge_qa.py` with orphan pixel cleanup (`--clean-orphans`), row-locked frame auto-alignment (`--auto-align`, `--baseline-y`), duplicate pose detection (`[DUPLICATE_POSE]`), master palette export/lock using perceptual OKLab color matching (`--export-palette`, `--master-palette`), and animation timing manifest export (`--export-manifest`, `--timing-preset`). Add `getAnimFrame(t, durationsMs, loop)` to `templates/scene_base.template.html`.

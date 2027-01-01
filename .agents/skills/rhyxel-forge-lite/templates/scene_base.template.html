@@ -57,6 +57,23 @@ function getWalkFlip(dx, walkFacing = 'right') {
   return (walkFacing === 'right' && dx < 0) || (walkFacing === 'left' && dx > 0);
 }
 
+// Resolve 8-direction isometric facing from (dx, dy); supports full 8-way or 5-way mirror.
+function getDirection8(dx, dy, mode = '8') {
+  if (Math.hypot(dx, dy) < 1e-4) return { dir: 'S', row: 0, flip: false };
+  const dirs = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+  const idx8 = { S: 0, SW: 1, W: 2, NW: 3, N: 4, NE: 5, E: 6, SE: 7 };
+  const idx5 = { S: 0, SE: 1, E: 2, NE: 3, N: 4 };
+  const mirror = { SW: 'SE', W: 'E', NW: 'NE' };
+  const sector = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
+  const dir = dirs[sector];
+  if (mode === '5mirror') {
+    const flip = Object.prototype.hasOwnProperty.call(mirror, dir);
+    const base = flip ? mirror[dir] : dir;
+    return { dir, row: idx5[base], flip };
+  }
+  return { dir, row: idx8[dir], flip: false };
+}
+
 // Resolve variable-duration frame index from manifest `durations_ms` (e.g. [160, 80, 180, 100])
 function getAnimFrame(t, durationsMs, loop = true) {
   if (!durationsMs || durationsMs.length === 0) return 0;

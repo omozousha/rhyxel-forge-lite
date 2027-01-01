@@ -23,6 +23,289 @@ except ImportError:
 
 DEFAULT_REQUIRED_ACTIONS = ["idle", "walk"]
 
+ISO_DIRECTIONS_8 = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"]
+ISO_DIRECTIONS_5_MIRROR = ["S", "SE", "E", "NE", "N"]
+
+DIRECTION_LABELS = {
+    "S": "South (front view facing camera)",
+    "SW": "South-West (3/4 front-left isometric)",
+    "W": "West (pure left profile)",
+    "NW": "North-West (3/4 back-left isometric)",
+    "N": "North (back view facing away)",
+    "NE": "North-East (3/4 back-right isometric)",
+    "E": "East (pure right profile)",
+    "SE": "South-East (3/4 front-right isometric)",
+}
+
+ACTION_BEATS = {
+    "jump": {
+        "frames": 6,
+        "grid": [3, 2],
+        "preset": "attack",
+        "beats": [
+            "crouch anticipation (knees bent, arms back)",
+            "launch push-off (body extending upward)",
+            "rising pose (leading knee tucked)",
+            "apex hang (weightless peak, cloak lifted)",
+            "falling descent (legs preparing to catch ground)",
+            "landing squash (knees absorb impact on baseline)",
+        ],
+    },
+    "fly": {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "idle",
+        "beats": [
+            "hover lean forward (arms swept back, trailing legs)",
+            "gentle rise (hair and cloak lifted downward)",
+            "glide peak (balanced airborne silhouette)",
+            "slight dip (preparing to loop smoothly back to frame 0)",
+        ],
+    },
+    "dash": {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "attack",
+        "beats": [
+            "coiled sprint crouch (strong forward lean)",
+            "explosive burst stride (horizontal smear energy)",
+            "mid-dash stretch (rear leg fully extended)",
+            "skid brake recovery (foot planted, cloak whipping forward)",
+        ],
+    },
+    "attack": {
+        "frames": 6,
+        "grid": [3, 2],
+        "preset": "attack",
+        "beats": [
+            "stance ready",
+            "wind-up anticipation (weapon pulled back)",
+            "fast strike swing (wide silhouette)",
+            "impact contact hold (full extension)",
+            "follow-through arc",
+            "recovery back to ready stance",
+        ],
+    },
+    "cast": {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "attack",
+        "beats": [
+            "gather pose (hands close, chest slightly back)",
+            "charge rise (arms lifted, cloak billowing)",
+            "release thrust (palm/staff extended toward target)",
+            "settle hold",
+        ],
+    },
+    "magic": {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "attack",
+        "beats": [
+            "gather energy close to torso",
+            "channel peak (arms raised, crisp silhouette)",
+            "cast release forward",
+            "recover calmly",
+        ],
+    },
+    "hurt": {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "attack",
+        "beats": [
+            "impact recoil (head and shoulders snapped back)",
+            "stagger step backward",
+            "bracing recovery",
+            "return to guarded stance",
+        ],
+    },
+    "lift": {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "attack",
+        "beats": [
+            "deep squat reaching down",
+            "grip lock and strain",
+            "heaving upward to chest height",
+            "holding object overhead/front cleanly",
+        ],
+    },
+}
+
+
+def _slug(text):
+    return "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in str(text).strip().lower()).strip("_")
+
+
+def build_iso8_turnaround_prompt(char_name, char_cfg, context_tag="general", mirror_5=False):
+    race = char_cfg.get("race", "human")
+    scale_note = char_cfg.get("scale", 1.0)
+    appearance = char_cfg.get("appearance_lock", f"Original character {char_name}")
+    outfit = char_cfg.get("outfit_lock", "consistent series outfit")
+    mother_ref = char_cfg.get("mother_ref", "")
+    weapon_state = "unarmed / weapon sheathed on back" if context_tag in ("town", "guild", "origin", "safe") else "scene-appropriate held gear"
+    dirs = ISO_DIRECTIONS_5_MIRROR if mirror_5 else ISO_DIRECTIONS_8
+    layout = "5 columns x 1 row" if mirror_5 else "4 columns x 2 rows"
+    ref_line = f"REFERENCE LOCK: Attach mother_ref '{mother_ref}' in image_references.\n" if mother_ref else ""
+    dir_lines = "\n".join(f"- Cell {i}: {d} — {DIRECTION_LABELS[d]}" for i, d in enumerate(dirs))
+    return (
+        f"CHARACTER LOCK: {char_name} ({race}, scale={scale_note}). {appearance}. Outfit: {outfit}.\n"
+        f"{ref_line}"
+        f"CONTINUITY STATE: {weapon_state} (context: {context_tag}).\n"
+        f"GRID & LAYOUT: Exact {layout} isometric turnaround sprite sheet, uniform equal cells, "
+        f"identical character height, feet locked on the exact same baseline in every cell.\n"
+        f"DIRECTIONS:\n{dir_lines}\n"
+        f"STYLE: Crisp 2:1 isometric pixel-art anime sprite, clean dark outlines, sharp cel shading.\n"
+        f"BACKGROUND: Pure alpha transparent PNG background ONLY.\n"
+        f"EXCLUDE: Checkerboard grid, solid backdrop, baked ground shadows, text labels, duplicate angles."
+    )
+
+
+def build_action_prompt(char_name, char_cfg, action, context_tag="general", direction="E"):
+    race = char_cfg.get("race", "human")
+    scale_note = char_cfg.get("scale", 1.0)
+    appearance = char_cfg.get("appearance_lock", f"Original character {char_name}")
+    outfit = char_cfg.get("outfit_lock", "consistent series outfit")
+    mother_ref = char_cfg.get("mother_ref", "")
+    spec = ACTION_BEATS.get(action.lower(), {
+        "frames": 4,
+        "grid": [2, 2],
+        "preset": "uniform",
+        "beats": [
+            f"{action} anticipation",
+            f"{action} peak motion",
+            f"{action} follow-through",
+            f"{action} settle/loop",
+        ],
+    })
+    cols, rows = spec["grid"]
+    ref_line = f"REFERENCE LOCK: Attach mother_ref '{mother_ref}' in image_references.\n" if mother_ref else ""
+    dir_label = DIRECTION_LABELS.get(direction.upper(), direction)
+    beat_lines = "\n".join(f"- Frame {i}: {b}" for i, b in enumerate(spec["beats"]))
+    return (
+        f"CHARACTER LOCK: {char_name} ({race}, scale={scale_note}). {appearance}. Outfit: {outfit}.\n"
+        f"{ref_line}"
+        f"ACTION: {action.upper()} facing {dir_label} (context: {context_tag}).\n"
+        f"GRID & LAYOUT: Exact {cols} columns x {rows} rows focused action sheet ({spec['frames']} distinct poses), "
+        f"uniform equal cells, consistent proportions and locked foot pivot baseline.\n"
+        f"KEYFRAME BEATS:\n{beat_lines}\n"
+        f"STYLE: Crisp 2:1 isometric pixel-art anime sprite, clean dark outlines, sharp cel shading.\n"
+        f"BACKGROUND: Pure alpha transparent PNG background ONLY.\n"
+        f"EXCLUDE: Duplicate frames, checkerboard grid, solid backdrop, baked shadows, text labels."
+    )
+
+
+def build_generation_jobs(series_cfg, manifest, asset_root=".", force_iso8=False, mirror_5=False, extra_actions=None):
+    """Build a structured queue of missing iso-8 turnaround and missing action sprite jobs."""
+    jobs = []
+    seen = set()
+    characters = series_cfg.get("characters", {})
+    context_rules = series_cfg.get("context_rules", {})
+    extra = {a.strip() for a in (extra_actions or []) if a.strip()}
+    manifest_iso8 = bool(manifest.get("require_iso8")) or force_iso8
+
+    for sc in manifest.get("scenes", []):
+        ctx_tag = sc.get("context", "general")
+        sc_iso8 = bool(sc.get("require_iso8")) or manifest_iso8
+        required_global = set(context_rules.get(ctx_tag, {}).get("required_actions", DEFAULT_REQUIRED_ACTIONS)) | extra
+        for actor in sc.get("actors", []):
+            cname = actor.get("name")
+            if cname not in characters:
+                continue
+            ccfg = characters[cname]
+            slug = _slug(cname)
+            sheets = ccfg.get("sprite_sheets", [])
+            palette_ref = f"assets/{slug}.hex"
+            mother_ref = ccfg.get("mother_ref", "")
+            available = set()
+            has_iso8 = False
+            for sh in sheets:
+                acts = set(sh.get("actions", []))
+                tags = set(sh.get("tags", []))
+                available |= acts
+                if (acts | tags) & {"iso8_turnaround", "turnaround_8", "iso5_turnaround"}:
+                    has_iso8 = True
+
+            if sc_iso8 and not has_iso8:
+                key = (cname, "iso8_turnaround", mirror_5)
+                if key not in seen:
+                    seen.add(key)
+                    grid = [5, 1] if mirror_5 else [4, 2]
+                    out_png = f"assets/{slug}_{'iso5' if mirror_5 else 'iso8'}_turnaround.png"
+                    jobs.append({
+                        "character": cname,
+                        "kind": "iso8_turnaround",
+                        "action": "iso8_turnaround",
+                        "context": ctx_tag,
+                        "grid": grid,
+                        "frames": grid[0] * grid[1],
+                        "directions": ISO_DIRECTIONS_5_MIRROR if mirror_5 else ISO_DIRECTIONS_8,
+                        "mirror_5": bool(mirror_5),
+                        "mother_ref": mother_ref,
+                        "output_suggestion": out_png,
+                        "prompt": build_iso8_turnaround_prompt(cname, ccfg, ctx_tag, mirror_5=mirror_5),
+                        "recommended_qa_cmd": (
+                            f"python scripts/pixel_forge_qa.py --input {out_png} --cols {grid[0]} --rows {grid[1]} "
+                            f"--clean-orphans --auto-align --quantize-colors 48 --export-palette {palette_ref} "
+                            f"--export-gif assets/{slug}_iso_preview.gif --output assets/{slug}_iso_locked.png"
+                        ),
+                    })
+
+            needed = set(actor.get("required_actions", [])) | required_global
+            for act in sorted(needed - available):
+                key = (cname, "missing_action", act)
+                if key in seen:
+                    continue
+                seen.add(key)
+                spec = ACTION_BEATS.get(act.lower(), {"frames": 4, "grid": [2, 2], "preset": "uniform"})
+                cols, rows = spec["grid"]
+                direction = actor.get("direction", "E")
+                out_png = f"assets/{slug}_{_slug(act)}.png"
+                jobs.append({
+                    "character": cname,
+                    "kind": "missing_action",
+                    "action": act,
+                    "context": ctx_tag,
+                    "direction": direction,
+                    "grid": [cols, rows],
+                    "frames": spec["frames"],
+                    "timing_preset": spec["preset"],
+                    "mother_ref": mother_ref,
+                    "output_suggestion": out_png,
+                    "prompt": build_action_prompt(cname, ccfg, act, ctx_tag, direction=direction),
+                    "recommended_qa_cmd": (
+                        f"python scripts/pixel_forge_qa.py --input {out_png} --cols {cols} --rows {rows} "
+                        f"--clean-orphans --auto-align --master-palette {palette_ref} "
+                        f"--timing-preset {spec['preset']} --export-manifest assets/{slug}_{_slug(act)}.json "
+                        f"--export-gif assets/{slug}_{_slug(act)}.gif --output assets/{slug}_{_slug(act)}_locked.png"
+                    ),
+                })
+
+    if force_iso8 and not manifest.get("scenes"):
+        for cname, ccfg in characters.items():
+            slug = _slug(cname)
+            grid = [5, 1] if mirror_5 else [4, 2]
+            out_png = f"assets/{slug}_{'iso5' if mirror_5 else 'iso8'}_turnaround.png"
+            jobs.append({
+                "character": cname,
+                "kind": "iso8_turnaround",
+                "action": "iso8_turnaround",
+                "context": "general",
+                "grid": grid,
+                "frames": grid[0] * grid[1],
+                "directions": ISO_DIRECTIONS_5_MIRROR if mirror_5 else ISO_DIRECTIONS_8,
+                "mirror_5": bool(mirror_5),
+                "mother_ref": ccfg.get("mother_ref", ""),
+                "output_suggestion": out_png,
+                "prompt": build_iso8_turnaround_prompt(cname, ccfg, "general", mirror_5=mirror_5),
+                "recommended_qa_cmd": (
+                    f"python scripts/pixel_forge_qa.py --input {out_png} --cols {grid[0]} --rows {grid[1]} "
+                    f"--clean-orphans --auto-align --quantize-colors 48 --export-palette assets/{slug}.hex "
+                    f"--export-gif assets/{slug}_iso_preview.gif --output assets/{slug}_iso_locked.png"
+                ),
+            })
+    return jobs
+
 
 def build_template_e_prompt(char_name, char_cfg, missing_actions, context_tag):
     race = char_cfg.get("race", "human")
@@ -171,12 +454,29 @@ def main():
     ap.add_argument("--manifest", required=True, help="Path to episode_manifest.json")
     ap.add_argument("--asset-root", default=".", help="Base folder for relative sprite paths")
     ap.add_argument("--emit-prompts", default="", help="Optional output file (.md) for auto-generated missing sprite prompts")
+    ap.add_argument("--emit-jobs", default="", help="Optional output JSON queue for missing iso-8 turnaround and action jobs")
+    ap.add_argument("--turnaround-8", action="store_true", help="Include 8-direction isometric turnaround jobs for characters")
+    ap.add_argument("--mirror-5", action="store_true", help="Use compact 5-direction + mirror isometric layout (S,SE,E,NE,N)")
+    ap.add_argument("--require-actions", default="", help="Comma-separated extra required actions (e.g., jump,fly)")
     args = ap.parse_args()
 
     series_cfg = json.load(open(args.series, encoding="utf-8"))
     manifest = json.load(open(args.manifest, encoding="utf-8"))
+    extra_actions = [a.strip() for a in args.require_actions.split(",") if a.strip()]
 
     errors, warnings, prompts = audit_episode(series_cfg, manifest, asset_root=args.asset_root)
+    jobs = build_generation_jobs(
+        series_cfg, manifest, asset_root=args.asset_root,
+        force_iso8=args.turnaround_8, mirror_5=args.mirror_5, extra_actions=extra_actions,
+    )
+    if args.emit_jobs:
+        with open(args.emit_jobs, "w", encoding="utf-8") as f:
+            json.dump({"episode": manifest.get("episode", "?"), "jobs": jobs}, f, indent=2)
+        print(f"SAVED GENERATION JOB QUEUE ({len(jobs)} job(s)) -> {args.emit_jobs}")
+    elif args.turnaround_8 or extra_actions:
+        print(f"\n=== AUTO-GENERATION JOBS ({len(jobs)}) ===")
+        for j in jobs:
+            print(f"\n[{j['kind']}] {j['character']} -> {j['action']} ({j['grid'][0]}x{j['grid'][1]})\n{j['prompt']}\nQA: {j['recommended_qa_cmd']}")
 
     # v4.3: Run alpha transparency & cell border-bleed check on all declared character sprites
     chars = series_cfg.get("characters", {})

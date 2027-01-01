@@ -4,7 +4,7 @@ An agent skill for producing vertical pixel-art anime shorts. Build scenes in
 HTML, check sprite placement and movement, review scene previews, then export
 1080 × 1920 video at 30 fps with normalized stereo audio.
 
-**Current version:** `v4.15.0` · **SkillEvaluator Quality:** `96.5/100 (Grade A)` · **Tests:** `20/20 passed`
+**Current version:** `v4.16.0` · **SkillEvaluator Quality:** `96.5/100 (Grade A)` · **Tests:** `24/24 passed`
 
 ## Features
 
@@ -29,6 +29,12 @@ HTML, check sprite placement and movement, review scene previews, then export
   - Automated Chromium frame capture at 30 fps with mandatory per-scene preview review before full render.
   - Two-pass stereo loudness normalization (`−14 LUFS`, 48 kHz AAC) and timeline duration validation.
   - Post-render audit for stream formats, loudness, black frames, and freeze detection with deliberate impact-freeze support.
+
+## What's New in v4.16.0
+
+- **8-direction isometric turnaround (`sprite_audit.py`):** emit `4×2` full 8-way (`S, SW, W, NW, N, NE, E, SE`) or compact `5×1` mirror (`--mirror-5`) prompts with `--turnaround-8`.
+- **Automatic missing-action job queue (`--emit-jobs`, `--require-actions`):** detects missing scene actions (e.g. `jump`, `fly`, `dash`, `attack`, `cast`, `magic`, `hurt`, `lift`, or custom actions) and writes structured `mother_ref`-locked prompts plus ready-to-run `pixel_forge_qa.py` commands.
+- **Runtime 8-direction facing (`getDirection8`):** added to `scripts/pixel_vfx.js` and `templates/scene_base.template.html` with full 8-way and `5mirror` modes.
 
 ## What's New in v4.15.0
 
