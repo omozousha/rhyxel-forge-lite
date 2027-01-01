@@ -1,3 +1,9 @@
+# v4.14.1
+
+- Document setup, script responsibilities, production limits and recovery steps.
+- Reject invalid sprite grids, reference row indices and fully transparent sheets before exporting metrics.
+- Add regression tests for sprite measurements and command-line errors.
+
 # v4.14
 
 Scene review records, zone-specific routes, manifest timing, audio and output duration checks, FFmpeg failure handling, regression tests and Node 22 baseline.

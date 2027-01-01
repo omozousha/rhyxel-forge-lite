@@ -13,7 +13,14 @@ from PIL import Image
 
 
 def measure_sheet(path, cols=4, rows=4, ref_row=0):
-    im = Image.open(path).convert("RGBA")
+    if cols <= 0 or rows <= 0:
+        raise ValueError("Grid columns and rows must be positive")
+    if not 0 <= ref_row < rows:
+        raise ValueError(f"Reference row must be between 0 and {rows - 1}")
+    with Image.open(path) as source:
+        if source.width % cols or source.height % rows:
+            raise ValueError(f"{source.width}x{source.height} sheet is not divisible by {cols}x{rows}")
+        im = source.convert("RGBA")
     cw, ch = im.width // cols, im.height // rows
     row_heights = []
     row_bottoms = []
@@ -31,7 +38,9 @@ def measure_sheet(path, cols=4, rows=4, ref_row=0):
         else:
             row_heights.append(0.0)
             row_bottoms.append(float(ch))
-    ref_h = row_heights[ref_row] if ref_row < len(row_heights) and row_heights[ref_row] > 0 else max(row_heights)
+    ref_h = row_heights[ref_row] or max(row_heights)
+    if not ref_h:
+        raise ValueError("Sprite sheet is fully transparent")
     return {
         "file": os.path.basename(path),
         "cell": [cw, ch],
@@ -55,7 +64,10 @@ def main():
     results = {}
     for p in args.images:
         stem = os.path.splitext(os.path.basename(p))[0]
-        results[stem] = measure_sheet(p, args.cols, args.rows, args.ref_row)
+        try:
+            results[stem] = measure_sheet(p, args.cols, args.rows, args.ref_row)
+        except (OSError, ValueError) as exc:
+            ap.error(f"{p}: {exc}")
 
     if args.json:
         js_meta = {
