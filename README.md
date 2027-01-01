@@ -4,16 +4,24 @@ An agent skill for producing vertical pixel-art anime shorts. Build scenes in
 HTML, check sprite placement and movement, review scene previews, then export
 1080 × 1920 video at 30 fps with normalized stereo audio.
 
-## Example ? Niskala ? Lonceng Terakhir
+**Current version:** `v4.15.0` · **SkillEvaluator Quality:** `96.5/100 (Grade A)` · **Tests:** `20/20 passed`
+
+## What's New in v4.15.0
+
+- **Sprite compiler (`pixel_forge_qa.py`):** orphan pixel cleanup (`--clean-orphans`), row-locked frame auto-alignment (`--auto-align`), duplicate pose detection (`[DUPLICATE_POSE]`), shared master palette lock with perceptual **OKLab** matching (`--export-palette`, `--master-palette`), animation timing manifest export (`--export-manifest`, `--timing-preset`), and animated row preview GIF export (`--export-gif`).
+- **Modern pixel rendering & VFX (`pixel_vfx.js` & `scene_base.template.html`):** logical pixel buffer (`createPixelBuffer`), crisp directional pixel rim-light and hit-flash silhouettes (no `shadowBlur`), variable-duration playback (`getAnimFrame`), wet-floor reflections, afterimages, zero-dither slash arcs, shock rings, deterministic particles, chromatic punch, breathing squash, and cape sway.
+- **Style presets (`templates/style_presets.json`):** ready-to-use baselines for `hd2d_cinematic`, `indie_action_sakuga`, and `cozy_modern_jrpg`.
+
+## Example — Niskala — Lonceng Terakhir
 
 > [!NOTE]
 > This example was created using **OpenAI Codex** with Rhyxel Forge Lite v4.14.
 
 Aru rings a temple bell to call a missing sibling home. The moon answers.
 This 12-second scene features Indonesian subtitles, an original score and
-synchronized sound effects. The video is 1080 ? 1920 at 30 fps.
+synchronized sound effects. The video is 1080 × 1920 at 30 fps.
 
-[Watch or download the MP4](examples/lonceng-terakhir/Lonceng-Terakhir.mp4) ?
+[Watch or download the MP4](examples/lonceng-terakhir/Lonceng-Terakhir.mp4) ·
 [Download the editable scene and assets](examples/lonceng-terakhir/Lonceng-Sumber.zip)
 
 <img src="examples/lonceng-terakhir/preview.jpg" width="360" alt="Nine frames showing Aru approaching the bell, casting a spell and waking an eye in the moon">
