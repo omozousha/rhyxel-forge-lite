@@ -42,6 +42,32 @@ HTML, check sprite placement and movement, review scene previews, then export
 - **Modern pixel rendering & VFX (`pixel_vfx.js` & `scene_base.template.html`):** logical pixel buffer (`createPixelBuffer`), crisp directional pixel rim-light and hit-flash silhouettes (no `shadowBlur`), variable-duration playback (`getAnimFrame`), wet-floor reflections, afterimages, zero-dither slash arcs, shock rings, deterministic particles, chromatic punch, breathing squash, and cape sway.
 - **Style presets (`templates/style_presets.json`):** ready-to-use baselines for `hd2d_cinematic`, `indie_action_sakuga`, and `cozy_modern_jrpg`.
 
+## Showcase — v4.16.0 Test Results
+
+### 8-Direction Isometric Turnaround (Auto-Queue + QA Lock)
+
+Generated from `sprite_audit.py --turnaround-8 --emit-jobs sprite_jobs.json`, chroma-keyed to true RGBA transparency, and finished with `pixel_forge_qa.py --clean-orphans --auto-align --quantize-colors 48`:
+
+<p>
+  <img src="examples/v416-showcase/aru_iso8_locked.png" width="520" alt="Aru 8-direction isometric turnaround sprite sheet (S, SW, W, NW / N, NE, E, SE)">
+  <img src="examples/v416-showcase/aru_turntable_8dir.gif" width="180" alt="Aru rotating smoothly through all 8 isometric angles">
+</p>
+
+| Check | Result |
+|---|---|
+| Grid & size | `4×2` (`1344 × 756`, cells `336 × 378`) |
+| Palette lock | `48` unique colors, `0` soft alpha fringe pixels |
+| Alignment | Row 0 & Row 1 locked to `median_h = 315.0 px`, `foot_y = 351.0 px` |
+| QA status | **CLEAN** (`0` scale-drift / baseline / duplicate warnings) |
+
+### Enchanted Forest Demo (Pixel VFX & Interactive Boulder)
+
+6-second `1080 × 1920` @ `30 fps` scene rendered through a unified `540 × 960` logical pixel buffer with directional pixel rim-light, wet-pond reflection, cape sway, dash afterimages, zero-dither slash arc, hit-flash freeze, shock ring, bouncing debris, and an interactive rune boulder (`intact` → `hit-flash` → `destroyed`).
+
+<img src="examples/v416-showcase/forest-preview.jpg" width="420" alt="Contact sheet showing the enchanted forest demo and boulder shatter">
+
+[Watch or download `forest-demo.mp4`](examples/v416-showcase/forest-demo.mp4) (`2.27 MB`, AAC stereo 48 kHz, **−14.7 LUFS**, `POST-RENDER AUDIT PASSED`).
+
 ## Example — Niskala — Lonceng Terakhir
 
 > [!NOTE]
