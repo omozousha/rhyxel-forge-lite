@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "presets": {
+    "hd2d_cinematic": {
+      "label": "HD-2D Cinematic",
+      "logical_size": [540, 960],
+      "target_proportions_heads": [2.5, 3.0],
+      "palette_colors": 48,
+      "default_fps": 8,
+      "timing_preset": "walk",
+      "lighting": {
+        "rim_thickness": 1,
+        "rim_alpha": 0.9,
+        "ambient_tint": "#1e293b",
+        "bloom_alpha": 0.22
+      },
+      "vfx": {
+        "afterimages": false,
+        "hit_flash_frames": 2,
+        "chromatic_punch": false,
+        "floor_reflections": true
+      },
+      "secondary_motion": {
+        "breathing_hz": 0.65,
+        "breathing_amp": 0.025,
+        "cape_sway": true,
+        "landing_squash": 0.10
+      }
+    },
+    "indie_action_sakuga": {
+      "label": "Indie Action Sakuga",
+      "logical_size": [480, 854],
+      "target_proportions_heads": [3.0, 3.5],
+      "palette_colors": 36,
+      "default_fps": 10,
+      "timing_preset": "attack",
+      "lighting": {
+        "rim_thickness": 2,
+        "rim_alpha": 1.0,
+        "ambient_tint": "#0f172a",
+        "bloom_alpha": 0.28
+      },
+      "vfx": {
+        "afterimages": true,
+        "hit_flash_frames": 2,
+        "chromatic_punch": true,
+        "floor_reflections": false
+      },
+      "secondary_motion": {
+        "breathing_hz": 0.9,
+        "breathing_amp": 0.03,
+        "cape_sway": true,
+        "landing_squash": 0.14
+      }
+    },
+    "cozy_modern_jrpg": {
+      "label": "Cozy Modern JRPG",
+      "logical_size": [360, 640],
+      "target_proportions_heads": [2.0, 2.5],
+      "palette_colors": 40,
+      "default_fps": 6,
+      "timing_preset": "idle",
+      "lighting": {
+        "rim_thickness": 1,
+        "rim_alpha": 0.65,
+        "ambient_tint": "#3b2f2f",
+        "bloom_alpha": 0.14
+      },
+      "vfx": {
+        "afterimages": false,
+        "hit_flash_frames": 1,
+        "chromatic_punch": false,
+        "floor_reflections": true
+      },
+      "secondary_motion": {
+        "breathing_hz": 0.55,
+        "breathing_amp": 0.02,
+        "cape_sway": false,
+        "landing_squash": 0.07
+      }
+    }
+  }
+}

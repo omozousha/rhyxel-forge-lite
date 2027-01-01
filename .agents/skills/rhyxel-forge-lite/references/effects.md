@@ -13,6 +13,17 @@ Implement natively in HTML5 Canvas whenever a scene features night/dim lighting,
 
 ### 8. Anime Action Engine (`08-anime-action` Synthesis)
 1. **2-Second Anime Hook** (pick at least 1): Eye Close-Up, Speed Lines Burst, White Flash-Reveal, Blade Unsheath gleam (combat only), Power-Up Aura Explosion, Mood Particle Gust, Title Card Slam, or Dramatic Silhouette / Eyelid Opening.
-2. **Emotion-Coded Rim Lighting (`drawRimGlow`)**: `gold`, `cyan`, `purple`, `white`.
+2. **Directional Pixel Rim Lighting (`rimColor` + `rimDir`)**: `gold`, `cyan`, `purple`, `white` — use crisp 1–2 px directional edge highlights instead of blurry `shadowBlur`.
 3. **Stillness vs. Motion & Impact Freezes**: `0.15s–0.65s` deliberate impact freezes (`deliberate_impact_freezes`).
 4. **Dramatic Silence**: Cut BGM + ambient to complete silence for `0.8–1.5s` right before a major impact or reveal.
+
+### 9. Modular Runtime VFX Library (`scripts/pixel_vfx.js`)
+Copy or include `scripts/pixel_vfx.js` in HTML scenes to access deterministic, zero-dither helpers:
+- `createPixelBuffer(w, h)` — low-res logical pixel buffer (`360×640` / `540×960`) upscaled nearest-neighbor to `1080×1920`.
+- `drawSpriteFX(ctx, img, row, col, x, y, targetH, opts)` — crisp directional rim-light, hit-flash silhouette, and landing squash-and-stretch (`getLandingSquash`).
+- `drawFloorReflection(ctx, img, row, col, x, y, targetH, opts)` — clipped rippled wet-floor reflection beneath `anchor_y`.
+- `drawAfterimages(ctx, img, trail, targetH, opts)` — tinted dash/combo ghost trails.
+- `drawSlashArc(ctx, x, y, opts)` — hard-stepped multi-tone slash crescent bound to weapon sockets.
+- `drawShockRing(ctx, x, y, progress, opts)` — expanding stepped pixel shockwave ellipse.
+- `generateBurstParticles(opts)` & `drawPixelParticles(ctx, x, y, particles, t, opts)` — seeded gravity/bounce debris and sparks.
+- `drawChromaticPunch(ctx, srcCanvas, offsetPx, alpha)` — brief additive RGB-split impact punch.

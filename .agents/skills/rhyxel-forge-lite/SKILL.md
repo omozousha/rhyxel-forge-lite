@@ -4,9 +4,9 @@ description: Use for vertical pixel-art anime shorts, from sprite QA and HTML sc
 metadata:
   author: omozousha
   tags: "pixel-art, animation, video, ffmpeg"
-  version: "4.14.1"
+  version: "4.15.0"
 ---
-# Rhyxel Forge Lite v4.14.1
+# Rhyxel Forge Lite v4.15.0
 
 ## Purpose
 
@@ -61,6 +61,7 @@ From the skill directory run `python -B -m unittest discover -s tests` and `pyth
 | scripts/sprite_metrics.py | Measure opaque height and foot baselines for HTML sprites. |
 | scripts/debug_zones_overlay.py | Draw collider boundaries over a background for review. |
 | scripts/spatial_nav.js | Import navigation helpers to route actors around obstacles. |
+| scripts/pixel_vfx.js | Add zero-dither pixel VFX, directional rim-light and pixel buffers. |
 | scripts/validate_scene.py | Check route sweeps, prop scale, motion and freezes. |
 | scripts/scene_review.py | Group routes and track preview approvals for the pipeline. |
 | scripts/render_frames.mjs | Capture timed JPEG frames from a Chromium scene. |

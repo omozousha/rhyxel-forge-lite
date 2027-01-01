@@ -57,6 +57,22 @@ function getWalkFlip(dx, walkFacing = 'right') {
   return (walkFacing === 'right' && dx < 0) || (walkFacing === 'left' && dx > 0);
 }
 
+// Resolve variable-duration frame index from manifest `durations_ms` (e.g. [160, 80, 180, 100])
+function getAnimFrame(t, durationsMs, loop = true) {
+  if (!durationsMs || durationsMs.length === 0) return 0;
+  let ms = Math.max(0, t * 1000);
+  const total = durationsMs.reduce((acc, d) => acc + Math.max(1, d), 0);
+  if (total <= 0) return 0;
+  if (loop) ms %= total;
+  else if (ms >= total) return durationsMs.length - 1;
+  let acc = 0;
+  for (let i = 0; i < durationsMs.length; i++) {
+    acc += Math.max(1, durationsMs[i]);
+    if (ms < acc) return i;
+  }
+  return durationsMs.length - 1;
+}
+
 // Non-module followRoute() returning [x, y] array (always destructure: const [hx, hy] = followRoute(...))
 function followRoute(points, p) {
   p = clamp(p, 0, 1);
@@ -93,7 +109,41 @@ function drawContactShadow(x, y, rx, ry, alpha = 0.46) {
   ctx.restore();
 }
 
+// Optional low-resolution logical pixel buffer (e.g. 540x960) blitted crisp to 1080x1920.
+function createPixelBuffer(width = 540, height = 960) {
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const bctx = c.getContext('2d');
+  bctx.imageSmoothingEnabled = false;
+  return {
+    canvas: c,
+    ctx: bctx,
+    clear() { bctx.clearRect(0, 0, width, height); },
+    present(dstCtx = ctx, dstW = W, dstH = H) {
+      dstCtx.save();
+      dstCtx.imageSmoothingEnabled = false;
+      dstCtx.drawImage(c, 0, 0, width, height, 0, 0, dstW, dstH);
+      dstCtx.restore();
+    }
+  };
+}
+
+let _fxCanvas = null;
+function _getFxCtx(w, h) {
+  if (!_fxCanvas || _fxCanvas.width < w || _fxCanvas.height < h) {
+    _fxCanvas = document.createElement('canvas');
+    _fxCanvas.width = Math.max(w, 64);
+    _fxCanvas.height = Math.max(h, 64);
+  }
+  const fctx = _fxCanvas.getContext('2d');
+  fctx.clearRect(0, 0, _fxCanvas.width, _fxCanvas.height);
+  fctx.imageSmoothingEnabled = false;
+  return [_fxCanvas, fctx];
+}
+
 // Exact opaque-height scaling (targetH / meta.refH) + true foot baseline pinning (meta.bottoms[row] / ch)
+// Supports crisp directional pixel rim-light (`rimColor`, `rimDir`) and impact `flashAlpha` without shadowBlur.
 function drawSprite(img, row, col, x, y, targetH, opts = {}) {
   if (!img) return;
   const cols = opts.cols || 4, rows = opts.rows || 4;
@@ -118,13 +168,46 @@ function drawSprite(img, row, col, x, y, targetH, opts = {}) {
   }
   ctx.translate(x, y);
   if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
-  if (opts.rimColor && (opts.rimBlur || 0) > 0) {
-    ctx.shadowColor = opts.rimColor;
-    ctx.shadowBlur = opts.rimBlur;
-  }
   if (opts.flip) ctx.scale(-1, 1);
+  if (opts.squash) ctx.scale(opts.squash[0], opts.squash[1]);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(img, col * cw, row * ch, cw, ch, -dw * 0.5, -dh * footRatio, dw, dh);
+
+  const hasRim = opts.rimColor && (opts.rimAlpha === undefined || opts.rimAlpha > 0.01);
+  const hasFlash = opts.flashAlpha && opts.flashAlpha > 0.01;
+  if (hasRim || hasFlash) {
+    const pad = 4;
+    const bw = Math.ceil(cw) + pad * 2, bh = Math.ceil(ch) + pad * 2;
+    const [fxCanvas, fctx] = _getFxCtx(bw, bh);
+    if (hasRim) {
+      const dir = opts.rimDir || [-1, -1];
+      const thick = Math.max(1, Math.round(opts.rimThickness || 1));
+      fctx.drawImage(img, col * cw, row * ch, cw, ch, pad, pad, cw, ch);
+      fctx.globalCompositeOperation = 'source-in';
+      fctx.fillStyle = opts.rimColor;
+      fctx.fillRect(0, 0, bw, bh);
+      fctx.globalCompositeOperation = 'destination-out';
+      fctx.drawImage(img, col * cw, row * ch, cw, ch, pad - Math.sign(dir[0]) * thick, pad - Math.sign(dir[1]) * thick, cw, ch);
+      fctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.globalAlpha *= (opts.rimAlpha !== undefined ? opts.rimAlpha : 0.9);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(fxCanvas, 0, 0, bw, bh, -dw * 0.5 - pad * scale, -dh * footRatio - pad * scale, bw * scale, bh * scale);
+      ctx.restore();
+      fctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    }
+    if (hasFlash) {
+      fctx.drawImage(img, col * cw, row * ch, cw, ch, pad, pad, cw, ch);
+      fctx.globalCompositeOperation = 'source-in';
+      fctx.fillStyle = opts.flashColor || '#ffffff';
+      fctx.fillRect(0, 0, bw, bh);
+      fctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.globalAlpha *= clamp(opts.flashAlpha, 0, 1);
+      ctx.drawImage(fxCanvas, 0, 0, bw, bh, -dw * 0.5 - pad * scale, -dh * footRatio - pad * scale, bw * scale, bh * scale);
+      ctx.restore();
+    }
+  }
   ctx.restore();
 }
 

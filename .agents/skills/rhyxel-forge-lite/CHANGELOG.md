@@ -1,3 +1,10 @@
+# v4.15.0
+
+- **Stage 1 — Sprite Compiler:** Upgrade `pixel_forge_qa.py` with orphan pixel cleanup (`--clean-orphans`), row-locked frame auto-alignment (`--auto-align`, `--baseline-y`), duplicate pose detection (`[DUPLICATE_POSE]`), master palette export/lock using perceptual OKLab color matching (`--export-palette`, `--master-palette`), and animation timing manifest export (`--export-manifest`, `--timing-preset`). Add `getAnimFrame(t, durationsMs, loop)` to `templates/scene_base.template.html`.
+- **Stage 2 — Modern Pixel VFX:** Add `scripts/pixel_vfx.js` with zero-dither slash arcs, shock rings, deterministic burst particles, afterimages, wet-floor reflections, landing squash-and-stretch, chromatic impact punch, and logical pixel buffers. Replace `shadowBlur` in `templates/scene_base.template.html` with crisp directional pixel rim-light and hit-flash silhouettes.
+- **Stage 3 — Pro Polish:** Add `templates/style_presets.json` (`hd2d_cinematic`, `indie_action_sakuga`, `cozy_modern_jrpg`), secondary motion helpers (`getBreathingSquash`, `drawCapeSway`) in `scripts/pixel_vfx.js`, and animated row preview GIF export (`--export-gif`, `--gif-row`, `--gif-scale`) in `scripts/pixel_forge_qa.py`.
+- Add regression tests in `tests/test_pixel_forge_qa.py` and `tests/test_pixel_vfx.py`.
+
 # v4.14.1
 
 - Document setup, script responsibilities, production limits and recovery steps.
