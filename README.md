@@ -6,6 +6,30 @@ HTML, check sprite placement and movement, review scene previews, then export
 
 **Current version:** `v4.15.0` · **SkillEvaluator Quality:** `96.5/100 (Grade A)` · **Tests:** `20/20 passed`
 
+## Features
+
+- **Sprite QA & Compiler (`pixel_forge_qa.py`, `sprite_metrics.py`, `sprite_audit.py`):**
+  - Clean orphan noise pixels, auto-align frames to locked foot baselines, and detect `[DUPLICATE_POSE]` rows.
+  - Foreground-only palette quantization with binary alpha (0 soft fringe pixels).
+  - Shared master palette export/lock across sheets using perceptual **OKLab** color matching.
+  - Exact opaque-height scaling, foot-pivot measurement, stride-speed estimation, and signal-color swapping.
+  - Export animation timing manifests (`uniform`, `walk`, `attack`, `idle`) and nearest-neighbor row preview GIFs.
+- **Modern Pixel Rendering & VFX (`pixel_vfx.js`, `scene_base.template.html`):**
+  - Logical low-res pixel buffer (`360×640`, `480×854`, `540×960`) blitted crisp to `1080×1920`.
+  - Directional pixel rim-light and hit-flash silhouettes without blurry `shadowBlur`.
+  - Variable-duration playback (`getAnimFrame`), breathing/landing squash-and-stretch, and velocity-driven cape sway.
+  - Wet-floor reflections, dash afterimages, zero-dither slash arcs, shock rings, deterministic particles, and chromatic impact punch.
+- **Style Presets & Continuity (`templates/`):**
+  - Ready-to-use art-direction baselines: `hd2d_cinematic`, `indie_action_sakuga`, and `cozy_modern_jrpg`.
+  - Mother-image reference packs, series config, world-state ledger (`series_state.json`), and safe-zone subtitle wrapping.
+- **Spatial Staging & Collision (`spatial_nav.js`, `debug_zones_overlay.py`, `validate_scene.py`):**
+  - A* pathfinding around room obstacles, multi-background route-sweep validation, and foreground furniture occlusion.
+  - Visual collider overlay generation and perspective-aware prop scale checks.
+- **Preview Gate, Audio & MP4 Export (`render_pipeline.py`, `scene_review.py`, `audio_loudnorm.py`, `post_render_audit.py`):**
+  - Automated Chromium frame capture at 30 fps with mandatory per-scene preview review before full render.
+  - Two-pass stereo loudness normalization (`−14 LUFS`, 48 kHz AAC) and timeline duration validation.
+  - Post-render audit for stream formats, loudness, black frames, and freeze detection with deliberate impact-freeze support.
+
 ## What's New in v4.15.0
 
 - **Sprite compiler (`pixel_forge_qa.py`):** orphan pixel cleanup (`--clean-orphans`), row-locked frame auto-alignment (`--auto-align`), duplicate pose detection (`[DUPLICATE_POSE]`), shared master palette lock with perceptual **OKLab** matching (`--export-palette`, `--master-palette`), animation timing manifest export (`--export-manifest`, `--timing-preset`), and animated row preview GIF export (`--export-gif`).
