@@ -4,6 +4,25 @@ An agent skill for producing vertical pixel-art anime shorts. Build scenes in
 HTML, check sprite placement and movement, review scene previews, then export
 1080 × 1920 video at 30 fps with normalized stereo audio.
 
+## Example ? Niskala ? Lonceng Terakhir
+
+> [!NOTE]
+> This example was created using **OpenAI Codex** with Rhyxel Forge Lite v4.14.
+
+Aru rings a temple bell to call a missing sibling home. The moon answers.
+This 12-second scene features Indonesian subtitles, an original score and
+synchronized sound effects. The video is 1080 ? 1920 at 30 fps.
+
+[Watch or download the MP4](examples/lonceng-terakhir/Lonceng-Terakhir.mp4) ?
+[Download the editable scene and assets](examples/lonceng-terakhir/Lonceng-Sumber.zip)
+
+<img src="examples/lonceng-terakhir/preview.jpg" width="360" alt="Nine frames showing Aru approaching the bell, casting a spell and waking an eye in the moon">
+
+Extract the ZIP and open `Putar.html` in Chrome. Click **Putar adegan** to play.
+To rebuild the scene with the included scripts, extract the archive directly
+into `build/lonceng/` at the repository root. The prepared scene already
+includes its route and audio, so skip `setup.py`, which resets the episode.
+
 ## Install
 
 The skill lives in [.agents/skills/rhyxel-forge-lite](.agents/skills/rhyxel-forge-lite).
