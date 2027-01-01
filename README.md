@@ -89,3 +89,7 @@ Keep episode assets outside the skill directory. Repeat preview review after
 editing external assets because the pipeline does not track their contents.
 
 [Release notes](.agents/skills/rhyxel-forge-lite/CHANGELOG.md)
+
+## Support
+
+If this skill helps your projects, you can buy me a coffee on [Trakteer (`teer.id/omozousha`)](https://teer.id/omozousha).
